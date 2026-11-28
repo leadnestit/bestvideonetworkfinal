@@ -1,6 +1,6 @@
 {
-  "name": "",
-  "description": "",
+  "name": "Best Video Network",
+  "description": "Best Video Network places your business ads on screens in local businesses. Reach local customers where they work, shop and eat.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
