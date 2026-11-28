@@ -501,7 +501,33 @@ export default function App() {
           padding-bottom: 40px;
         }
         .field input, .field textarea, .field select {
+          box-sizing: border-box;
+          width: 100%;
+          min-width: 0;
+          max-width: 100%;
           font-size: 16px;
+        }
+        .form-grid > *,
+        .field {
+          min-width: 0;
+          max-width: 100%;
+        }
+        .field input[type="date"] {
+          -webkit-appearance: none;
+          appearance: none;
+          display: flex;
+          align-items: center;
+          height: 50px;
+          min-height: 50px;
+          max-height: 50px;
+          padding: 0 14px;
+          line-height: 1.2;
+          text-align: left;
+          overflow: hidden;
+        }
+        .field input[type="date"]::-webkit-date-and-time-value {
+          text-align: left;
+          margin: 0;
         }
         .nav-links {
           box-shadow: 0 20px 40px rgba(0, 0, 0, .65);
@@ -509,6 +535,7 @@ export default function App() {
         .form-card, .auth-card {
           border-radius: 18px;
           padding: 20px 16px;
+          overflow: hidden;
         }
         .choice span {
           padding: 14px 16px;
@@ -519,6 +546,10 @@ export default function App() {
         }
       }
       @media (max-width: 640px) {
+        .form-grid,
+        .choice-group--3 {
+          grid-template-columns: minmax(0, 1fr);
+        }
         .hero {
           padding: 28px 0 36px;
         }
