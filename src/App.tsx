@@ -278,6 +278,16 @@ function parsePageHtml(
     teamSection.id = 'team';
   }
 
+  // Append partners credit at the very bottom of the site footer
+  const footerContainer = doc.body.querySelector('.site-footer .container');
+  if (footerContainer && !footerContainer.querySelector('.footer-partners')) {
+    const partners = doc.createElement('div');
+    partners.className = 'footer-partners';
+    partners.innerHTML =
+      'Proudly hosted and powered by our partners - <a href="https://leadnestit.com" target="_blank" rel="noopener noreferrer">LeadNestIT.com</a> &amp; <a href="https://signsdelivered.com" target="_blank" rel="noopener noreferrer">SignsDelivered.com</a>';
+    footerContainer.appendChild(partners);
+  }
+
   return {title, bodyHtml: doc.body.innerHTML};
 }
 
@@ -537,6 +547,322 @@ export default function App() {
         .contact-card {
           padding: 16px;
         }
+      }
+      /* Sample-design Pricing flyer visual parity (desktop + smooth mobile) */
+      .page-hero--flyer {
+        background:
+          radial-gradient(620px 320px at 32% 45%, rgba(215, 25, 32, .26), transparent 72%),
+          radial-gradient(460px 260px at 80% 35%, rgba(255, 200, 0, .11), transparent 70%),
+          transparent;
+        border-bottom: 1px solid rgba(255, 255, 255, .1);
+      }
+      .page-hero--flyer::before,
+      .page-hero--flyer::after {
+        display: none;
+      }
+      .fp-t1,
+      .fp-t2 {
+        position: relative;
+        display: inline-block;
+        padding-inline: 0.14em;
+      }
+      .fp-stamp {
+        color: #fff;
+        background: #050505;
+        border: 2px solid #fff;
+        box-shadow: 0 0 0 3px #000, 0 14px 34px -8px rgba(215, 25, 32, .65);
+      }
+      .fp-stamp b {
+        color: #ffe600;
+        font-weight: 400;
+      }
+      .fp-card {
+        box-shadow: 0 0 0 3px #fff, 0 0 36px -2px var(--c), 0 26px 46px -18px #000;
+      }
+      .fp-feat-tv span b {
+        font-weight: 900;
+        letter-spacing: .01em;
+        color: #111;
+      }
+      .fp-price {
+        display: grid;
+        grid-template-columns: .94fr 1.26fr;
+        align-items: end;
+        gap: 8px;
+        margin-top: 14px;
+      }
+      .fp-reg {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-end;
+        text-align: center;
+        padding-right: 8px;
+        padding-bottom: 4px;
+        border-right: 2px solid #d4d4d4;
+      }
+      .fp-base {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-bottom: 4px;
+      }
+      .fp-base strong {
+        display: block;
+        font: 800 clamp(1.75rem, 2.4vw, 2.3rem)/.92 var(--font-head);
+        color: #6b7078;
+        letter-spacing: .01em;
+      }
+      .fp-base span {
+        display: block;
+        font: 800 .95rem/1 var(--font-head);
+        color: #111;
+        letter-spacing: .05em;
+        text-transform: uppercase;
+      }
+      .fp-reg > b {
+        display: block;
+        font: 800 clamp(2.15rem, 3vw, 2.85rem)/.92 var(--font-head);
+        color: #000;
+      }
+      .fp-reg > span {
+        display: block;
+        margin-top: 2px;
+        font: 800 .68rem/1.1 var(--font-body);
+        font-style: italic;
+        text-transform: none;
+        color: #111;
+      }
+      .fp-promo {
+        position: relative;
+        text-align: center;
+        padding-top: 38px;
+        padding-bottom: 2px;
+        isolation: isolate;
+      }
+      .fp-promo::before {
+        top: 24px;
+        bottom: 10px;
+        background: radial-gradient(closest-side, #fff34f 34%, #ffe600 66%, rgba(255, 230, 0, 0) 100%);
+      }
+      .fp-grand {
+        padding: 5px 15px;
+        font-size: .95rem;
+        box-shadow: 0 3px 8px rgba(0, 0, 0, .24);
+      }
+      .fp-promo strong {
+        font-size: clamp(2.95rem, 4.3vw, 4.3rem);
+        line-height: .88;
+        color: #e11d27;
+        text-shadow: 2px 2px 0 #fff, -1px -1px 0 #fff, 3px 3px 0 rgba(0, 0, 0, .18);
+      }
+      .fp-promo > span {
+        display: block;
+        margin-top: 2px;
+        font-weight: 800;
+        font-style: italic;
+        font-size: .7rem;
+        line-height: 1.1;
+        color: #000;
+      }
+      .fp-save {
+        margin: 14px -22px 0;
+        padding: 13px 16px 11px;
+        clip-path: polygon(0 8%, 4% 0, 10% 6%, 18% 0, 26% 7%, 36% 0, 46% 6%, 56% 0, 66% 7%, 76% 0, 86% 6%, 94% 0, 100% 7%, 100% 93%, 94% 100%, 86% 94%, 76% 100%, 66% 93%, 56% 100%, 46% 94%, 36% 100%, 26% 93%, 18% 100%, 10% 94%, 4% 100%, 0 92%);
+      }
+      .fp-save span {
+        font-size: clamp(1.15rem, 1.7vw, 1.38rem);
+      }
+      .fp-save strong {
+        font-size: clamp(1.85rem, 2.7vw, 2.45rem);
+      }
+      .fp-strip {
+        background: #050505;
+        box-shadow: 0 18px 40px -20px rgba(0, 0, 0, .9);
+      }
+      .fp-strip .fp-ic {
+        background: rgba(255, 255, 255, .07);
+      }
+      @keyframes fp-fade {
+        from { opacity: 0; transform: translateY(6px); }
+        to { opacity: 1; transform: none; }
+      }
+      @media (max-width: 1060px) {
+        .page-hero + .section.fp-section {
+          padding-top: 16px;
+          padding-bottom: 36px;
+        }
+        .fp-tabs {
+          position: static;
+          margin: 0 auto 8px;
+          width: calc(100% - 28px);
+        }
+        .fp-grid {
+          display: block;
+          overflow: visible;
+          padding: 44px 18px 24px;
+        }
+        .fp-card {
+          display: none;
+          width: 100%;
+          max-width: 420px;
+          margin-inline: auto;
+        }
+        .fp-card.is-active {
+          display: flex;
+          animation: fp-fade .24s ease;
+        }
+        .fp-note {
+          margin: 6px 16px 0;
+        }
+      }
+      @media (max-width: 700px) {
+        .page-hero--flyer {
+          padding: 18px 0 22px;
+        }
+        .fp-hero {
+          grid-template-columns: 1fr;
+          text-align: center;
+          justify-items: center;
+          gap: 14px;
+        }
+        .fp-title {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          width: 100%;
+        }
+        .fp-title .breadcrumb {
+          margin-bottom: 6px;
+        }
+        .fp-title h1 {
+          align-items: center;
+          transform-origin: center;
+          font-size: clamp(2.65rem, 12vw, 3.6rem);
+          line-height: .88;
+          overflow: visible;
+        }
+        .fp-sub {
+          margin-top: 8px;
+          font-size: .98rem;
+          max-width: 32ch;
+        }
+        .fp-stamp {
+          justify-self: center;
+          font-size: 1.24rem;
+          padding: 10px 20px;
+          transform: rotate(-2deg);
+        }
+        .fp-grid {
+          padding: 42px 18px 22px;
+        }
+        .fp-card {
+          max-width: 400px;
+          padding: 48px 16px 16px;
+          border-width: 6px;
+          border-radius: 24px;
+        }
+        .fp-badge {
+          top: -36px;
+          width: 70px;
+          height: 70px;
+        }
+        .fp-badge .fp-ic {
+          width: 36px;
+          height: 36px;
+        }
+        .fp-card--blue .fp-badge {
+          left: 20px;
+          transform: none;
+        }
+        .fp-ribbon {
+          top: -22px;
+          right: 12px;
+          left: auto;
+          transform: none;
+          padding: 6px 16px;
+          font-size: 1rem;
+        }
+        .fp-name {
+          font-size: 3rem;
+          line-height: .94;
+        }
+        .fp-tag {
+          margin: 4px 0 8px;
+        }
+        .fp-feats li {
+          padding: 7px 0;
+          gap: 10px;
+          font-size: .92rem;
+        }
+        .fp-feats .fp-ic {
+          width: 30px;
+          height: 30px;
+          padding: 6px;
+        }
+        .fp-save {
+          margin: 12px -16px 0;
+          padding: 11px 14px 9px;
+        }
+        .fp-btn {
+          margin-top: 12px;
+          padding: 12px;
+          font-size: 1.4rem;
+        }
+      }
+      @media (max-width: 640px) {
+        .fp-price {
+          grid-template-columns: .94fr 1.26fr;
+          gap: 6px;
+          margin-top: 10px;
+        }
+        .fp-reg {
+          padding-right: 6px;
+        }
+        .fp-base strong {
+          font-size: 1.55rem;
+        }
+        .fp-base span {
+          font-size: .82rem;
+        }
+        .fp-reg > b {
+          font-size: 1.95rem;
+        }
+        .fp-promo {
+          padding-top: 34px;
+        }
+        .fp-grand {
+          font-size: .84rem;
+          padding: 4px 12px;
+        }
+        .fp-promo strong {
+          font-size: 2.75rem;
+        }
+        .fp-reg > span,
+        .fp-promo > span {
+          font-size: .62rem;
+        }
+        .fp-save strong {
+          font-size: 1.72rem;
+        }
+      }
+      .footer-partners {
+        margin-top: 14px;
+        padding-top: 14px;
+        border-top: 1px solid rgba(255, 255, 255, .08);
+        text-align: center;
+        color: var(--muted);
+        font-size: .88rem;
+        line-height: 1.5;
+      }
+      .footer-partners a {
+        color: var(--yellow);
+        font-weight: 700;
+        text-decoration: none;
+      }
+      .footer-partners a:hover {
+        color: #fff;
+        text-decoration: underline;
       }
     `;
 
@@ -798,68 +1124,61 @@ export default function App() {
       }
     }
 
-    // 6. Pricing: swipeable plans on small screens
+    // 6. Pricing: tab switcher & touch swipe on small screens (avoids flex height gap)
     const grid = root.querySelector<HTMLElement>('[data-fp-grid]');
     if (grid) {
       const tabs = root.querySelectorAll<HTMLButtonElement>('.fp-tabs button');
       const cards = grid.querySelectorAll<HTMLElement>('.fp-card');
       const mq = window.matchMedia('(max-width: 1060px)');
+      let activeIdx = 1;
 
-      const center = (i: number, smooth: boolean) => {
-        const c = cards[i];
-        if (!c) return;
-        grid.scrollTo({
-          left: c.offsetLeft - (grid.clientWidth - c.offsetWidth) / 2,
-          behavior: smooth ? 'smooth' : 'auto',
-        });
-      };
-
-      const mark = (i: number) => {
+      const setActive = (i: number) => {
+        const clamped = Math.max(0, Math.min(cards.length - 1, i));
+        activeIdx = clamped;
         tabs.forEach((t, n) => {
-          t.setAttribute('aria-selected', n === i ? 'true' : 'false');
+          t.setAttribute('aria-selected', n === clamped ? 'true' : 'false');
+        });
+        cards.forEach((c, n) => {
+          c.classList.toggle('is-active', n === clamped);
         });
       };
 
       const tabHandlers: Array<[HTMLButtonElement, () => void]> = [];
       tabs.forEach((t, n) => {
         const onClick = () => {
-          mark(n);
-          center(n, true);
+          setActive(n);
         };
         t.addEventListener('click', onClick);
         tabHandlers.push([t, onClick]);
       });
 
-      let raf = 0;
-      const onScroll = () => {
-        if (!mq.matches) return;
-        cancelAnimationFrame(raf);
-        raf = requestAnimationFrame(() => {
-          const mid = grid.scrollLeft + grid.clientWidth / 2;
-          let best = 0;
-          let d = 1e9;
-          cards.forEach((c, n) => {
-            const x = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid);
-            if (x < d) {
-              d = x;
-              best = n;
-            }
-          });
-          mark(best);
-        });
+      let touchStartX = 0;
+      let touchStartY = 0;
+      const onTouchStart = (e: TouchEvent) => {
+        if (!mq.matches || e.touches.length !== 1) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
       };
-      grid.addEventListener('scroll', onScroll, {passive: true});
+      const onTouchEnd = (e: TouchEvent) => {
+        if (!mq.matches || e.changedTouches.length !== 1) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+          if (dx < 0 && activeIdx < cards.length - 1) {
+            setActive(activeIdx + 1);
+          } else if (dx > 0 && activeIdx > 0) {
+            setActive(activeIdx - 1);
+          }
+        }
+      };
+      grid.addEventListener('touchstart', onTouchStart, {passive: true});
+      grid.addEventListener('touchend', onTouchEnd, {passive: true});
 
-      if (mq.matches) {
-        grid.style.scrollBehavior = 'auto';
-        center(1, false);
-        mark(1);
-        grid.style.scrollBehavior = '';
-      }
+      setActive(1);
 
       cleanups.push(() => {
-        cancelAnimationFrame(raf);
-        grid.removeEventListener('scroll', onScroll);
+        grid.removeEventListener('touchstart', onTouchStart);
+        grid.removeEventListener('touchend', onTouchEnd);
         tabHandlers.forEach(([t, fn]) => t.removeEventListener('click', fn));
       });
     }
