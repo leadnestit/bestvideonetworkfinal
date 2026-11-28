@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>My profile | Best Video Network</title>
+  <meta name="description" content="View and update your Best Video Network customer profile.">
+  <meta name="theme-color" content="#0c0c0c">
+  <link rel="icon" href="assets/img/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Montserrat:wght@800;900&family=Oswald:wght@500;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="container nav">
+    <a class="brand" href="index.html" aria-label="Best Video Network home">
+      <img src="assets/img/logo.png" alt="Best Video Network logo" width="560" height="170">
+    </a>
+    <nav aria-label="Main navigation" class="nav-cta" style="gap:14px">
+      <ul class="nav-links" id="site-nav">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="services.html">Services</a></li>
+        <li><a href="pricing.html">Pricing</a></li>
+        <li><a href="order.html">Order</a></li>
+        <li><a href="contact.html">Contact</a></li>
+        <li><a href="signin.html">Sign in</a></li>
+        <li class="mobile-cta" style="padding:14px 0 6px"><a class="btn btn--yellow" href="order.html" style="display:flex;border:0;padding:0 24px;text-align:center;justify-content:center;font-size:1.2rem">Order now</a></li>
+      </ul>
+      <a class="btn btn--yellow btn--sm btn--desktop" href="order.html">Order now</a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+        <span aria-hidden="true"></span>
+      </button>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<section class="page-hero">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Home</a> / My profile</div>
+    <span class="eyebrow">Customer profile</span>
+    <h1>My <span class="accent-red">profile</span></h1>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="auth-card auth-guest" id="acc-guest" hidden>
+      <h2 class="auth-title">You are not signed in</h2>
+      <p>Sign in to see your profile, or create a free account.</p>
+      <div class="btn-row" style="justify-content:flex-start">
+        <a class="btn btn--yellow" href="signin.html">Sign in</a>
+        <a class="btn btn--ghost" href="signup.html">Sign up</a>
+      </div>
+    </div>
+
+    <div id="acc-member" hidden>
+      <div class="profile-card">
+        <div class="profile-avatar" id="acc-avatar" aria-hidden="true">B</div>
+        <div>
+          <h2 class="profile-name" id="acc-name">Customer</h2>
+          <p class="profile-meta" id="acc-business"></p>
+          <p class="profile-meta" id="acc-email"></p>
+        </div>
+        <div class="profile-actions">
+          <a class="btn btn--yellow" href="order.html">Start an order</a>
+          <a class="btn btn--ghost" href="pricing.html">View plans</a>
+        </div>
+      </div>
+
+      <form class="auth-card" id="profileForm" novalidate>
+        <h2 class="auth-title">Edit my details</h2>
+        <div class="form-grid">
+          <div class="field"><label for="pf-name">Full name <span class="req">*</span></label><input id="pf-name" name="name" type="text" required data-req="Please enter your name." autocomplete="name"><span class="error" aria-live="polite"></span></div>
+          <div class="field"><label for="pf-business">Business name <span class="req">*</span></label><input id="pf-business" name="business" type="text" required data-req="Please enter your business name." autocomplete="organization"><span class="error" aria-live="polite"></span></div>
+          <div class="field"><label for="pf-phone">Phone <span class="req">*</span></label><input id="pf-phone" name="phone" type="tel" required data-req="Please enter your phone number." autocomplete="tel"><span class="error" aria-live="polite"></span></div>
+          <div class="field"><label for="pf-city">City</label><input id="pf-city" name="city" type="text" autocomplete="address-level2"><span class="error" aria-live="polite"></span></div>
+        </div>
+        <div class="auth-actions">
+          <button class="btn btn--red" type="submit">Save changes</button>
+          <button class="btn btn--ghost" type="button" id="signout">Sign out</button>
+        </div>
+        <p class="auth-note" role="status" id="pf-status"></p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="cta-band reveal" aria-labelledby="cta-title">
+  <div class="container">
+    <div>
+      <h2 id="cta-title">Ready for your next campaign?</h2>
+      <p>Start an order or talk to our team.</p>
+    </div>
+    <div class="btn-row">
+      <a class="btn btn--yellow" href="order.html">Start your order</a>
+      <a class="btn btn--ghost" href="tel:+15419167446">Call 541-916-7446</a>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="brand" style="display:inline-flex"><img src="assets/img/logo.png" alt="Best Video Network" width="200" height="61" loading="lazy"></div>
+        <p class="division" style="margin-top:14px">A division of <a href="https://signsdelivered.com" target="_blank" rel="noopener noreferrer" aria-label="Signs Delivered website (opens in a new tab)"><span>Signs Delivered</span></a></p>
+        <p>Premium in-store video advertising that delivers real results for local businesses.</p>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <ul>
+          <li><a href="services.html">Services</a></li>
+          <li><a href="pricing.html">Pricing</a></li>
+          <li><a href="order.html">Start your order</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Get in touch</h4>
+        <ul>
+          <li><a href="tel:+15419167446">541-916-7446</a></li>
+          <li><a href="https://BestVideoNetwork.com" target="_blank" rel="noopener">BestVideoNetwork.com</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="tagline">Support local<span class="dot">•</span>Shop local<span class="dot">•</span>Grow local</span>
+      <span>&copy; <span data-year></span> Best Video Network. All rights reserved.</span>
+    </div>
+  </div>
+</footer>
+<script src="assets/js/auth.js"></script>
+<script src="assets/js/main.js"></script>
+</body>
+</html>

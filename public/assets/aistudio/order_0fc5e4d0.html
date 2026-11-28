@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Order | Best Video Network</title>
+  <meta name="description" content="Start your Best Video Network order. Business details, plan, payment option and agreement.">
+  <meta name="theme-color" content="#0c0c0c">
+  <link rel="icon" href="assets/img/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Montserrat:wght@800;900&family=Oswald:wght@500;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="container nav">
+    <a class="brand" href="index.html" aria-label="Best Video Network home">
+      <img src="assets/img/logo.png" alt="Best Video Network logo" width="560" height="170">
+    </a>
+    <nav aria-label="Main navigation" class="nav-cta" style="gap:14px">
+      <ul class="nav-links" id="site-nav">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="services.html">Services</a></li>
+        <li><a href="pricing.html">Pricing</a></li>
+        <li><a href="order.html" aria-current="page">Order</a></li>
+        <li><a href="contact.html">Contact</a></li>
+        <li><a href="signin.html">Sign in</a></li>
+        <li class="mobile-cta" style="padding:14px 0 6px"><a class="btn btn--yellow" href="order.html" style="display:flex;border:0;padding:0 24px;text-align:center;justify-content:center;font-size:1.2rem">Order now</a></li>
+      </ul>
+      <a class="btn btn--yellow btn--sm btn--desktop" href="order.html">Order now</a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+        <span aria-hidden="true"></span>
+      </button>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<section class="page-hero">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Home</a> / Order</div>
+    <span class="eyebrow">Client order form</span>
+    <h1>Start your <span class="accent-red">order</span></h1>
+    <p class="lead">Fill in your details below. We will confirm your order and schedule installation.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container" style="max-width:920px">
+    <div class="form-card reveal">
+      <form data-validate novalidate>
+        <div class="form-section">
+          <h3>Business information</h3>
+          <div class="form-grid">
+            <div class="field"><label for="biz">Business name <span class="req">*</span></label>
+              <input id="biz" name="business" required autocomplete="organization" data-error="Please enter your business name."><span class="error"></span></div>
+            <div class="field"><label for="contact">Contact name <span class="req">*</span></label>
+              <input id="contact" name="contact" required autocomplete="name" data-error="Please enter a contact name."><span class="error"></span></div>
+            <div class="field"><label for="phone">Phone <span class="req">*</span></label>
+              <input id="phone" name="phone" type="tel" required data-rule="phone" autocomplete="tel" data-error="Please enter a phone number."><span class="error"></span></div>
+            <div class="field"><label for="email">Email <span class="req">*</span></label>
+              <input id="email" name="email" type="email" required data-rule="email" autocomplete="email" data-error="Please enter an email address."><span class="error"></span></div>
+            <div class="field full"><label for="addr">Business address <span class="req">*</span></label>
+              <input id="addr" name="address" required autocomplete="street-address" data-error="Please enter your business address."><span class="error"></span></div>
+            <div class="field"><label for="city">City <span class="req">*</span></label>
+              <input id="city" name="city" required autocomplete="address-level2" data-error="Please enter your city."><span class="error"></span></div>
+            <div class="field"><label for="state">State <span class="req">*</span></label>
+              <input id="state" name="state" required autocomplete="address-level1" data-error="Please enter your state."><span class="error"></span></div>
+            <div class="field"><label for="zip">ZIP <span class="req">*</span></label>
+              <input id="zip" name="zip" required data-rule="zip" autocomplete="postal-code" inputmode="numeric" data-error="Please enter a ZIP code."><span class="error"></span></div>
+          </div>
+        </div>
+
+        <fieldset class="form-section" style="border-left:0;border-right:0;border-bottom:0;padding-left:0;padding-right:0;margin-inline:0">
+          <legend class="legend" style="font-family:var(--font-head);font-weight:800;text-transform:uppercase;font-size:1.5rem;color:#fff;margin-bottom:14px">Choose your commitment level <span class="req">*</span></legend>
+          <div class="choice-group choice-group--3">
+          <label class="choice">
+            <input type="radio" name="plan" value="starter" required  data-error="Please choose a plan.">
+            <span><strong>Starter</strong><small>1 Year Plan</small><em>Solid Start</em></span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="plan" value="premier" required checked data-error="Please choose a plan.">
+            <span><strong>Premier</strong><small>2 Year Plan</small><em>Best Value</em></span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="plan" value="vip" required  data-error="Please choose a plan.">
+            <span><strong>VIP</strong><small>5 Year Plan</small><em>Maximum Value</em></span>
+          </label>
+          </div>
+          <span class="error" style="margin-top:10px"></span>
+        </fieldset>
+
+        <fieldset class="form-section" style="border-left:0;border-right:0;border-bottom:0;padding-left:0;padding-right:0;margin-inline:0">
+          <legend class="legend" style="font-family:var(--font-head);font-weight:800;text-transform:uppercase;font-size:1.5rem;color:#fff;margin-bottom:14px">Payment options <span class="req">*</span></legend>
+          <div class="choice-group choice-group--3">
+          <label class="choice">
+            <input type="radio" name="payment" value="monthly" required checked data-error="Please choose a payment option.">
+            <span><strong>Monthly billing</strong></span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="payment" value="annual" required  data-error="Please choose a payment option.">
+            <span><strong>Annual prepay</strong><em>Save more</em></span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="payment" value="full" required  data-error="Please choose a payment option.">
+            <span><strong>Full-term prepay</strong><em>Max discount</em></span>
+          </label>
+          </div>
+          <span class="error" style="margin-top:10px"></span>
+        </fieldset>
+
+        <fieldset class="form-section" style="border-left:0;border-right:0;border-bottom:0;padding-left:0;padding-right:0;margin-inline:0">
+          <legend class="legend" style="font-family:var(--font-head);font-weight:800;text-transform:uppercase;font-size:1.5rem;color:#fff;margin-bottom:14px">Add-ons <span style="color:var(--muted);font-weight:500;font-size:1rem;text-transform:none">(optional)</span></legend>
+          <label class="check"><input type="checkbox" name="addons" value="Rush Pass ($49/mo)"> <span>Rush Pass ($49/mo)</span></label>
+          <label class="check"><input type="checkbox" name="addons" value="Unlimited Edits ($29/mo)"> <span>Unlimited Edits ($29/mo)</span></label>
+          <label class="check"><input type="checkbox" name="addons" value="Delivery Included ($39/mo)"> <span>Delivery Included ($39/mo)</span></label>
+          <label class="check"><input type="checkbox" name="addons" value="Marketing Kit ($99/mo)"> <span>Marketing Kit ($99/mo)</span></label>
+        </fieldset>
+
+        <div class="form-section terms">
+          <h3>Terms &amp; agreement</h3>
+          <details>
+            <summary>Equipment ownership &amp; insurance</summary>
+            <div class="terms-body">
+              <p>All installed equipment (display screens, mounting hardware, media players, cables and wiring, LED lighting and framing systems) is and remains the exclusive property of Best Video Network, a division of Signs Delivered.</p>
+              <p>You agree to maintain active business insurance covering the equipment against theft, damage, vandalism, fire and electrical issues. You are responsible for any loss or damage while the equipment is on your premises.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Important terms</summary>
+            <div class="terms-body">
+              <ul>
+                <li>Ad content is displayed in rotation across the network.</li>
+                <li>Placement frequency is determined by scheduling and system design.</li>
+                <li>Equipment must remain installed, powered and in operational condition.</li>
+                <li>Content updates are available based on your selected plan.</li>
+              </ul>
+            </div>
+          </details>
+          <details>
+            <summary>Early termination &amp; installation</summary>
+            <div class="terms-body">
+              <p>The agreement is binding for the selected term. Early cancellation may result in the remaining balance being due, and equipment removal and recovery fees.</p>
+              <p>You authorize Best Video Network to install equipment at your location. You will provide safe power access and a suitable installation environment, and agree not to tamper with or disconnect any equipment.</p>
+            </div>
+          </details>
+          <label class="check" style="margin-top:18px"><input type="checkbox" name="agree" required data-error="Please accept the terms to continue."><span>I have read and agree to the terms, equipment ownership, insurance and installation authorization above.</span></label>
+          <span class="error" style="margin-left:34px"></span>
+        </div>
+
+        <div class="form-section">
+          <h3>Client authorization</h3>
+          <div class="form-grid">
+            <div class="field"><label for="sig">Signature (type full name) <span class="req">*</span></label>
+              <input id="sig" name="signature" required data-error="Please type your full name as your signature."><span class="error"></span></div>
+            <div class="field"><label for="sdate">Date <span class="req">*</span></label>
+              <input id="sdate" name="date" type="date" required data-error="Please choose a date."><span class="error"></span></div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <p>Questions? Call <a href="tel:+15419167446" style="color:var(--yellow)">541-916-7446</a></p>
+          <button class="btn btn--red" type="submit">Submit order</button>
+        </div>
+      </form>
+
+      <div class="form-success" role="status">
+        <h3>Thank you for your order!</h3>
+        <p>We received your details and will contact you shortly to confirm your plan and schedule installation.</p>
+        <p style="margin:0">Investing in your business and our community. Support local, shop local, grow local.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="brand" style="display:inline-flex"><img src="assets/img/logo.png" alt="Best Video Network" width="200" height="61" loading="lazy"></div>
+        <p class="division" style="margin-top:14px">A division of <a href="https://signsdelivered.com" target="_blank" rel="noopener noreferrer" aria-label="Signs Delivered website (opens in a new tab)"><span>Signs Delivered</span></a></p>
+        <p>Premium in-store video advertising that delivers real results for local businesses.</p>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <ul>
+          <li><a href="services.html">Services</a></li>
+          <li><a href="pricing.html">Pricing</a></li>
+          <li><a href="order.html">Start your order</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Get in touch</h4>
+        <ul>
+          <li><a href="tel:+15419167446">541-916-7446</a></li>
+          <li><a href="https://BestVideoNetwork.com" target="_blank" rel="noopener">BestVideoNetwork.com</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="tagline">Support local<span class="dot">•</span>Shop local<span class="dot">•</span>Grow local</span>
+      <span>&copy; <span data-year></span> Best Video Network. All rights reserved.</span>
+    </div>
+  </div>
+</footer>
+<script src="assets/js/auth.js"></script>
+<script src="assets/js/main.js"></script>
+</body>
+</html>
