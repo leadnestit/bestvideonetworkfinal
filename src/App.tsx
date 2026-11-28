@@ -224,7 +224,6 @@ function extractAssetBundle(heroPreviewHtml: string): AssetBundle {
 
   const logo = getImg('img[alt="Best Video Network logo"]');
   const heroNinja = '/assets/aistudio/ninja_a5f18df3.png';
-  const ninjaOnly = getImg('.rv-ninja img');
 
   const images: Record<string, string> = {
     'assets/img/logo.png': logo,
@@ -245,8 +244,8 @@ function extractAssetBundle(heroPreviewHtml: string): AssetBundle {
     'assets/img/06_ninja_growth_chart.png': getImg(
       'img[alt="Results Ninja mascot"]',
     ),
-    'assets/img/ninja-only.png': ninjaOnly,
-    'assets/img/crouch.png': ninjaOnly || heroNinja,
+    'assets/img/ninja-only.png': heroNinja,
+    'assets/img/crouch.png': heroNinja,
   };
 
   return {styles, ads, images};
@@ -310,7 +309,7 @@ function parsePageHtml(
     if (resolvedImages[src]) {
       img.setAttribute('src', resolvedImages[src]);
     }
-    if (img.classList.contains('wall-ninja')) {
+    if (img.classList.contains('wall-ninja') || img.closest('.rv-ninja')) {
       img.setAttribute('width', '992');
       img.setAttribute('height', '1087');
       if (!img.getAttribute('alt')) {
@@ -440,6 +439,111 @@ function parsePageHtml(
   );
   if (teamSection && !teamSection.id) {
     teamSection.id = 'team';
+  }
+
+  // Inject Client Testimonial Carousel before the CTA band on Home & Services pages
+  const isHomeOrServices = Boolean(
+    doc.body.querySelector('.results-grid') || doc.body.querySelector('.process'),
+  );
+  const ctaBand = doc.body.querySelector('.cta-band');
+  if (isHomeOrServices && ctaBand && !doc.body.querySelector('.bvn-testimonials')) {
+    const testimonialsSection = doc.createElement('section');
+    testimonialsSection.className = 'section section--panel bvn-testimonials';
+    testimonialsSection.setAttribute('aria-labelledby', 'testimonials-title');
+    testimonialsSection.innerHTML = `
+      <div class="container">
+        <div class="section-head section-head--center reveal">
+          <span class="eyebrow">Trusted locally</span>
+          <h2 id="testimonials-title">What local <span class="accent-yellow">businesses</span> say</h2>
+          <p class="lead">Real business owners sharing how in-store video advertising keeps their brand top of mind.</p>
+        </div>
+        <div class="bvn-tcar reveal" data-testimonial-carousel tabindex="0" aria-roledescription="carousel" aria-label="Client testimonials">
+          <div class="bvn-tcar-viewport">
+            <div class="bvn-tcar-track" data-tcar-track>
+              <article class="bvn-tcar-slide is-active" aria-hidden="false">
+                <div class="bvn-tcar-card">
+                  <div class="bvn-tcar-top">
+                    <span class="bvn-tcar-stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+                    <span class="bvn-tcar-tag">Restaurant &amp; BBQ</span>
+                  </div>
+                  <blockquote class="bvn-tcar-quote">&ldquo;Within three weeks of putting our lunch specials on local screens, new walk-in customers started mentioning they saw our video down the street.&rdquo;</blockquote>
+                  <div class="bvn-tcar-author">
+                    <span class="bvn-tcar-avatar" aria-hidden="true">MD</span>
+                    <div>
+                      <strong>Marcus Delgado</strong>
+                      <span>Owner &middot; Oakridge Smokehouse BBQ</span>
+                    </div>
+                  </div>
+                </div>
+              </article>
+              <article class="bvn-tcar-slide" aria-hidden="true">
+                <div class="bvn-tcar-card">
+                  <div class="bvn-tcar-top">
+                    <span class="bvn-tcar-stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+                    <span class="bvn-tcar-tag">Fitness &amp; Training</span>
+                  </div>
+                  <blockquote class="bvn-tcar-quote">&ldquo;Best Video Network handled everything from creative design to screen installation. Our membership inquiries jumped without us lifting a finger.&rdquo;</blockquote>
+                  <div class="bvn-tcar-author">
+                    <span class="bvn-tcar-avatar" aria-hidden="true">TB</span>
+                    <div>
+                      <strong>Tanya Brooks</strong>
+                      <span>Founder &middot; Apex Fitness &amp; Training</span>
+                    </div>
+                  </div>
+                </div>
+              </article>
+              <article class="bvn-tcar-slide" aria-hidden="true">
+                <div class="bvn-tcar-card">
+                  <div class="bvn-tcar-top">
+                    <span class="bvn-tcar-stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+                    <span class="bvn-tcar-tag">Barbershop</span>
+                  </div>
+                  <blockquote class="bvn-tcar-quote">&ldquo;Every screen looks sharp and our promo rotates all day inside busy shops nearby. Easily the strongest local advertising value we have tried.&rdquo;</blockquote>
+                  <div class="bvn-tcar-author">
+                    <span class="bvn-tcar-avatar" aria-hidden="true">DH</span>
+                    <div>
+                      <strong>Derek Hollis</strong>
+                      <span>Master Barber &middot; Crown &amp; Blade</span>
+                    </div>
+                  </div>
+                </div>
+              </article>
+              <article class="bvn-tcar-slide" aria-hidden="true">
+                <div class="bvn-tcar-card">
+                  <div class="bvn-tcar-top">
+                    <span class="bvn-tcar-stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+                    <span class="bvn-tcar-tag">Powersports &amp; Retail</span>
+                  </div>
+                  <blockquote class="bvn-tcar-quote">&ldquo;Whenever our seasonal inventory changes, the Update Ninja team swaps our video fast. Customers know our name before they even step through the door.&rdquo;</blockquote>
+                  <div class="bvn-tcar-author">
+                    <span class="bvn-tcar-avatar" aria-hidden="true">EM</span>
+                    <div>
+                      <strong>Elena Morales</strong>
+                      <span>Manager &middot; Valley Trail Powersports</span>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+          <div class="bvn-tcar-controls">
+            <button type="button" class="bvn-tcar-nav" data-tcar-prev aria-label="Previous testimonial">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <div class="bvn-tcar-dots" role="tablist" aria-label="Choose testimonial">
+              <button type="button" role="tab" aria-selected="true" aria-label="Testimonial 1" data-tcar-dot="0"></button>
+              <button type="button" role="tab" aria-selected="false" aria-label="Testimonial 2" data-tcar-dot="1"></button>
+              <button type="button" role="tab" aria-selected="false" aria-label="Testimonial 3" data-tcar-dot="2"></button>
+              <button type="button" role="tab" aria-selected="false" aria-label="Testimonial 4" data-tcar-dot="3"></button>
+            </div>
+            <button type="button" class="bvn-tcar-nav" data-tcar-next aria-label="Next testimonial">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+    ctaBand.parentElement?.insertBefore(testimonialsSection, ctaBand);
   }
 
   // Append partners credit at the very bottom of the site footer
@@ -802,6 +906,49 @@ export default function App() {
       }
       .rv-live {
         font-size: max(10px, 2.5cqw);
+      }
+      /* High-res standing hero ninja animated inside the Real Results screen */
+      .rv-ninja {
+        left: 2%;
+        bottom: 2%;
+        width: 37%;
+        animation: rv-ninja 8s cubic-bezier(.22, 1, .36, 1) infinite;
+      }
+      .rv-ninja::before {
+        content: '';
+        position: absolute;
+        left: 8%;
+        right: 8%;
+        bottom: 4%;
+        height: 46%;
+        background: radial-gradient(closest-side, rgba(215, 25, 32, .24), rgba(255, 255, 255, .08) 55%, transparent 82%);
+        pointer-events: none;
+        z-index: 0;
+      }
+      .rv-ninja img {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        height: auto;
+        object-fit: contain;
+        filter: drop-shadow(0 2cqw 3cqw rgba(0, 0, 0, .85)) drop-shadow(0 0 1cqw rgba(255, 255, 255, .14));
+        animation: rv-bob 2.2s ease-in-out infinite;
+      }
+      .rv-chart {
+        right: 3.5%;
+        bottom: 7%;
+        width: 56%;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .rv-ninja,
+        .rv-ninja img,
+        .rv-stage,
+        .rv-arrow,
+        .rv-head-tip,
+        .rv-conf i,
+        .rv-bar {
+          animation: none !important;
+        }
       }
       /* Full-body hero ninja positioning & subtle contrast glow */
       .wall::after {
@@ -1440,6 +1587,190 @@ export default function App() {
           animation: none;
         }
       }
+      /* Testimonial Carousel (Home & Services) with smooth mobile CSS transitions */
+      .bvn-testimonials {
+        border-top: 1px solid rgba(255, 255, 255, .07);
+      }
+      .bvn-tcar {
+        max-width: 820px;
+        margin-inline: auto;
+        outline: none;
+      }
+      .bvn-tcar-viewport {
+        overflow: hidden;
+        border-radius: 22px;
+        touch-action: pan-y;
+      }
+      .bvn-tcar-track {
+        display: flex;
+        align-items: stretch;
+        transition: transform .52s cubic-bezier(.22, 1, .36, 1);
+        will-change: transform;
+      }
+      .bvn-tcar-slide {
+        flex: 0 0 100%;
+        min-width: 100%;
+        padding: 4px;
+        opacity: .42;
+        transform: scale(.97);
+        transition: opacity .45s ease, transform .45s cubic-bezier(.22, 1, .36, 1);
+      }
+      .bvn-tcar-slide.is-active {
+        opacity: 1;
+        transform: scale(1);
+      }
+      .bvn-tcar-card {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        background: linear-gradient(160deg, #212124 0%, #141416 100%);
+        border: 1px solid #303036;
+        border-left: 5px solid var(--red);
+        border-radius: 20px;
+        padding: clamp(22px, 3.8vw, 36px);
+        box-shadow: 0 22px 44px -26px rgba(0, 0, 0, .9);
+      }
+      .bvn-tcar-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .bvn-tcar-stars {
+        color: var(--yellow);
+        font-size: 1.1rem;
+        letter-spacing: .12em;
+        line-height: 1;
+      }
+      .bvn-tcar-tag {
+        font-family: var(--font-sub);
+        font-weight: 700;
+        font-size: .82rem;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+        color: #fff;
+        background: rgba(215, 25, 32, .18);
+        border: 1px solid rgba(215, 25, 32, .45);
+        padding: 4px 10px;
+        border-radius: 999px;
+      }
+      .bvn-tcar-quote {
+        margin: 0;
+        font-family: var(--font-body);
+        font-size: clamp(1.04rem, 1.3vw + .65rem, 1.28rem);
+        line-height: 1.58;
+        color: #f4f4f4;
+        flex: 1;
+      }
+      .bvn-tcar-author {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding-top: 6px;
+        border-top: 1px solid rgba(255, 255, 255, .08);
+      }
+      .bvn-tcar-avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        flex: none;
+        display: grid;
+        place-items: center;
+        background: var(--red);
+        color: #fff;
+        font-family: var(--font-sub);
+        font-weight: 700;
+        font-size: 1.05rem;
+        letter-spacing: .04em;
+      }
+      .bvn-tcar-author strong {
+        display: block;
+        font-family: var(--font-sub);
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .03em;
+        font-size: 1.08rem;
+        color: #fff;
+        line-height: 1.15;
+      }
+      .bvn-tcar-author span {
+        display: block;
+        font-size: .9rem;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+      .bvn-tcar-controls {
+        margin-top: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+      }
+      .bvn-tcar-nav {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        border: 1px solid #3c3c42;
+        background: #17171a;
+        color: #fff;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
+        transition: background .2s ease, border-color .2s ease, color .2s ease, transform .15s ease;
+      }
+      .bvn-tcar-nav:hover {
+        background: var(--yellow);
+        border-color: var(--yellow);
+        color: #000;
+        transform: translateY(-1px);
+      }
+      .bvn-tcar-dots {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .bvn-tcar-dots button {
+        width: 10px;
+        height: 10px;
+        padding: 0;
+        border: 0;
+        border-radius: 999px;
+        background: #484850;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
+        transition: width .28s cubic-bezier(.22, 1, .36, 1), background .25s ease;
+      }
+      .bvn-tcar-dots button[aria-selected="true"] {
+        width: 28px;
+        background: var(--yellow);
+      }
+      @media (max-width: 640px) {
+        .bvn-tcar-card {
+          padding: 20px 18px;
+          gap: 14px;
+          border-radius: 18px;
+        }
+        .bvn-tcar-quote {
+          font-size: 1rem;
+          line-height: 1.55;
+        }
+        .bvn-tcar-nav {
+          width: 38px;
+          height: 38px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .bvn-tcar-track,
+        .bvn-tcar-slide,
+        .bvn-tcar-dots button {
+          transition: none;
+        }
+      }
     `;
 
     const nextCss = bundle.styles + '\n' + enhancementsCss;
@@ -1784,6 +2115,131 @@ export default function App() {
         grid.removeEventListener('touchend', onTouchEnd);
         tabHandlers.forEach(([t, fn]) => t.removeEventListener('click', fn));
       });
+    }
+
+    // 6b. Client Testimonial Carousel (Home & Services)
+    const tcar = root.querySelector<HTMLElement>('[data-testimonial-carousel]');
+    if (tcar) {
+      const track = tcar.querySelector<HTMLElement>('[data-tcar-track]');
+      const slides = Array.from(tcar.querySelectorAll<HTMLElement>('.bvn-tcar-slide'));
+      const dots = Array.from(tcar.querySelectorAll<HTMLButtonElement>('[data-tcar-dot]'));
+      const prevBtn = tcar.querySelector<HTMLButtonElement>('[data-tcar-prev]');
+      const nextBtn = tcar.querySelector<HTMLButtonElement>('[data-tcar-next]');
+      const reduceMotion =
+        window.matchMedia &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (track && slides.length > 0) {
+        let current = 0;
+        let autoId: number | undefined;
+
+        const goTo = (nextIndex: number) => {
+          const total = slides.length;
+          current = ((nextIndex % total) + total) % total;
+          track.style.transform = `translate3d(-${current * 100}%, 0, 0)`;
+          slides.forEach((slide, i) => {
+            const active = i === current;
+            slide.classList.toggle('is-active', active);
+            slide.setAttribute('aria-hidden', active ? 'false' : 'true');
+          });
+          dots.forEach((dot, i) => {
+            dot.setAttribute('aria-selected', i === current ? 'true' : 'false');
+          });
+        };
+
+        const stopAuto = () => {
+          if (autoId !== undefined) {
+            window.clearInterval(autoId);
+            autoId = undefined;
+          }
+        };
+
+        const startAuto = () => {
+          if (reduceMotion) return;
+          stopAuto();
+          autoId = window.setInterval(() => {
+            goTo(current + 1);
+          }, 6000);
+        };
+
+        const onPrev = () => {
+          stopAuto();
+          goTo(current - 1);
+          startAuto();
+        };
+        const onNext = () => {
+          stopAuto();
+          goTo(current + 1);
+          startAuto();
+        };
+
+        prevBtn?.addEventListener('click', onPrev);
+        nextBtn?.addEventListener('click', onNext);
+
+        const dotHandlers: Array<[HTMLButtonElement, () => void]> = [];
+        dots.forEach((dot, idx) => {
+          const onDot = () => {
+            stopAuto();
+            goTo(idx);
+            startAuto();
+          };
+          dot.addEventListener('click', onDot);
+          dotHandlers.push([dot, onDot]);
+        });
+
+        let touchStartX = 0;
+        let touchStartY = 0;
+        const onTouchStart = (e: TouchEvent) => {
+          if (e.touches.length !== 1) return;
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+          stopAuto();
+        };
+        const onTouchEnd = (e: TouchEvent) => {
+          if (e.changedTouches.length !== 1) return;
+          const dx = e.changedTouches[0].clientX - touchStartX;
+          const dy = e.changedTouches[0].clientY - touchStartY;
+          if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+            goTo(dx < 0 ? current + 1 : current - 1);
+          }
+          startAuto();
+        };
+
+        const onKeyDown = (e: KeyboardEvent) => {
+          if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            onPrev();
+          } else if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            onNext();
+          }
+        };
+
+        tcar.addEventListener('touchstart', onTouchStart, {passive: true});
+        tcar.addEventListener('touchend', onTouchEnd, {passive: true});
+        tcar.addEventListener('mouseenter', stopAuto);
+        tcar.addEventListener('mouseleave', startAuto);
+        tcar.addEventListener('focusin', stopAuto);
+        tcar.addEventListener('focusout', startAuto);
+        tcar.addEventListener('keydown', onKeyDown);
+
+        goTo(0);
+        startAuto();
+
+        cleanups.push(() => {
+          stopAuto();
+          prevBtn?.removeEventListener('click', onPrev);
+          nextBtn?.removeEventListener('click', onNext);
+          dotHandlers.forEach(([d, fn]) => d.removeEventListener('click', fn));
+          tcar.removeEventListener('touchstart', onTouchStart);
+          tcar.removeEventListener('touchend', onTouchEnd);
+          tcar.removeEventListener('mouseenter', stopAuto);
+          tcar.removeEventListener('mouseleave', startAuto);
+          tcar.removeEventListener('focusin', stopAuto);
+          tcar.removeEventListener('focusout', startAuto);
+          tcar.removeEventListener('keydown', onKeyDown);
+        });
+      }
     }
 
     // 7. Order page query params (?plan=... & ?service=...) and user prefill
