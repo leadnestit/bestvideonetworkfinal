@@ -3,7 +3,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import {useEffect, useRef, useState} from 'react';
+import {useCallback, useEffect, useRef, useState} from 'react';
+import AdminDashboard from './components/AdminDashboard';
+import type {SiteContent} from './types/cms';
 
 type PageKey =
   | 'home'
@@ -14,6 +16,7 @@ type PageKey =
   | 'signin'
   | 'signup'
   | 'account'
+  | 'admin'
   | 'ninja-strategy'
   | 'ninja-content'
   | 'ninja-network'
@@ -44,7 +47,7 @@ interface UserProfile {
 const USERS_STORAGE_KEY = 'bvn_users_v1';
 const SESSION_STORAGE_KEY = 'bvn_session_email_v1';
 
-const PAGE_SOURCES: Record<PageKey, string> = {
+const PAGE_SOURCES: Record<Exclude<PageKey, 'admin'>, string> = {
   home: '/assets/aistudio/index_422834a0.html',
   services: '/assets/aistudio/services_273d6d95.html',
   pricing: '/assets/aistudio/pricing_e01341d1.html',
@@ -70,6 +73,7 @@ const ROUTE_PATHS: Record<PageKey, string> = {
   signin: '/signin',
   signup: '/signup',
   account: '/account',
+  admin: '/bvn-portal',
   'ninja-strategy': '/ninja-strategy',
   'ninja-content': '/ninja-content',
   'ninja-network': '/ninja-network',
@@ -125,6 +129,8 @@ function resolvePageFromHref(rawHref: string): {
     signup: 'signup',
     'account.html': 'account',
     account: 'account',
+    'bvn-portal.html': 'admin',
+    'bvn-portal': 'admin',
     'ninja-strategy.html': 'ninja-strategy',
     'ninja-strategy': 'ninja-strategy',
     'ninja-content.html': 'ninja-content',
@@ -246,20 +252,63 @@ function extractAssetBundle(heroPreviewHtml: string): AssetBundle {
   return {styles, ads, images};
 }
 
+function isSafeMediaSrc(url: string): boolean {
+  const trimmed = url.trim();
+  if (!trimmed) return false;
+  if (trimmed.startsWith('/')) return !trimmed.startsWith('//');
+  return /^https?:\/\//i.test(trimmed);
+}
+
 function parsePageHtml(
   html: string,
   images: Record<string, string>,
+  siteContent: SiteContent | null,
 ): ParsedPage {
   const doc = new DOMParser().parseFromString(html, 'text/html');
   const title = doc.title || 'Best Video Network';
 
   doc.body.querySelectorAll('script').forEach((scriptEl) => scriptEl.remove());
 
-  // Replace relative assets/img/* URLs with extracted data URIs
+  const resolvedImages: Record<string, string> = {...images};
+  if (siteContent) {
+    const {images: cmsImgs} = siteContent;
+    if (cmsImgs.logoUrl) resolvedImages['assets/img/logo.png'] = cmsImgs.logoUrl;
+    if (cmsImgs.heroNinjaUrl) {
+      resolvedImages['assets/img/hero-ninja.png'] = cmsImgs.heroNinjaUrl;
+    }
+    if (cmsImgs.resultsNinjaUrl) {
+      resolvedImages['assets/img/ninja-only.png'] = cmsImgs.resultsNinjaUrl;
+    }
+    if (cmsImgs.ninjas.strategy) {
+      resolvedImages['assets/img/01_ninja_reading_book.png'] =
+        cmsImgs.ninjas.strategy;
+    }
+    if (cmsImgs.ninjas.content) {
+      resolvedImages['assets/img/03_ninja_pointing.png'] =
+        cmsImgs.ninjas.content;
+    }
+    if (cmsImgs.ninjas.network) {
+      resolvedImages['assets/img/02_ninja_laptop.png'] =
+        cmsImgs.ninjas.network;
+    }
+    if (cmsImgs.ninjas.tech) {
+      resolvedImages['assets/img/04_ninja_wrench.png'] = cmsImgs.ninjas.tech;
+    }
+    if (cmsImgs.ninjas.update) {
+      resolvedImages['assets/img/05_ninja_envelope.png'] =
+        cmsImgs.ninjas.update;
+    }
+    if (cmsImgs.ninjas.results) {
+      resolvedImages['assets/img/06_ninja_growth_chart.png'] =
+        cmsImgs.ninjas.results;
+    }
+  }
+
+  // Replace relative assets/img/* URLs with extracted or CMS-updated URLs
   doc.body.querySelectorAll<HTMLImageElement>('img').forEach((img) => {
     const src = img.getAttribute('src') || '';
-    if (images[src]) {
-      img.setAttribute('src', images[src]);
+    if (resolvedImages[src]) {
+      img.setAttribute('src', resolvedImages[src]);
     }
     if (img.classList.contains('wall-ninja')) {
       img.setAttribute('width', '992');
@@ -269,6 +318,121 @@ function parsePageHtml(
       }
     }
   });
+
+  // Apply CMS text & pricing overrides safely using textContent
+  if (siteContent) {
+    const {text} = siteContent;
+    const heroSection = doc.body.querySelector('section.hero');
+    if (heroSection) {
+      const eyebrow = heroSection.querySelector('.eyebrow');
+      const h1 = heroSection.querySelector('#hero-title');
+      const lead = heroSection.querySelector('.lead');
+      const primaryBtn = heroSection.querySelector('.btn-row .btn--yellow');
+      const secondaryBtn = heroSection.querySelector('.btn-row .btn--ghost');
+      if (eyebrow && text.heroEyebrow) eyebrow.textContent = text.heroEyebrow;
+      if (h1 && (text.heroHeadlineStart || text.heroHeadlineAccent)) {
+        h1.textContent = '';
+        h1.appendChild(doc.createTextNode(`${text.heroHeadlineStart} `));
+        const span = doc.createElement('span');
+        span.className = 'accent-red';
+        span.textContent = text.heroHeadlineAccent;
+        h1.appendChild(span);
+      }
+      if (lead && text.heroLead) lead.textContent = text.heroLead;
+      if (primaryBtn && text.heroPrimaryCta) {
+        primaryBtn.textContent = text.heroPrimaryCta;
+      }
+      if (secondaryBtn && text.heroSecondaryCta) {
+        secondaryBtn.textContent = text.heroSecondaryCta;
+      }
+    }
+
+    const ctaTitle = doc.body.querySelector('#cta-title');
+    if (ctaTitle && text.ctaBandTitle) {
+      ctaTitle.textContent = text.ctaBandTitle;
+    }
+    const ctaSub = ctaTitle?.parentElement?.querySelector('p');
+    if (ctaSub && text.ctaBandSubtitle) {
+      ctaSub.textContent = text.ctaBandSubtitle;
+    }
+
+    // Contact phone & email overrides
+    if (text.contactPhone) {
+      const digits = text.contactPhone.replace(/\D/g, '');
+      const telHref = digits.length === 10 ? `tel:+1${digits}` : `tel:${digits}`;
+      doc.body.querySelectorAll<HTMLAnchorElement>('a[href^="tel:"]').forEach((a) => {
+        a.setAttribute('href', telHref);
+        if (a.classList.contains('contact-card')) {
+          const span = a.querySelector(':scope > div > span');
+          if (span) span.textContent = text.contactPhone;
+        } else if (a.classList.contains('fp-call')) {
+          const strong = a.querySelector(':scope > span > strong');
+          if (strong) strong.textContent = text.contactPhone;
+        } else if (a.textContent?.toLowerCase().includes('call')) {
+          a.textContent = `Call ${text.contactPhone}`;
+        } else {
+          a.textContent = text.contactPhone;
+        }
+      });
+    }
+
+    // Pricing card numeric overrides
+    const applyPlanPrices = (
+      selector: string,
+      monthly: string,
+      contract: string,
+      promo: string,
+    ) => {
+      const card = doc.body.querySelector(selector);
+      if (!card) return;
+      const baseStrong = card.querySelector('.fp-base strong');
+      const regBold = card.querySelector('.fp-reg > b');
+      const promoStrong = card.querySelector('.fp-promo strong');
+      if (baseStrong && monthly) baseStrong.textContent = monthly;
+      if (regBold && contract) {
+        regBold.textContent = '';
+        regBold.appendChild(doc.createTextNode(contract));
+        const sm = doc.createElement('small');
+        sm.textContent = '/mo';
+        regBold.appendChild(sm);
+      }
+      if (promoStrong && promo) {
+        promoStrong.textContent = '';
+        promoStrong.appendChild(doc.createTextNode(promo));
+        const sm = doc.createElement('small');
+        sm.textContent = '/mo';
+        promoStrong.appendChild(sm);
+      }
+    };
+    applyPlanPrices(
+      '.fp-card--green',
+      text.pricingStarterMonthly,
+      text.pricingStarterContract,
+      text.pricingStarterPromo,
+    );
+    applyPlanPrices(
+      '.fp-card--blue',
+      text.pricingPremierMonthly,
+      text.pricingPremierContract,
+      text.pricingPremierPromo,
+    );
+    applyPlanPrices(
+      '.fp-card--red',
+      text.pricingVipMonthly,
+      text.pricingVipContract,
+      text.pricingVipPromo,
+    );
+
+    const footerBrandDesc = doc.body.querySelector(
+      '.footer-brand p:not(.division)',
+    );
+    if (footerBrandDesc && text.footerAboutText) {
+      footerBrandDesc.textContent = text.footerAboutText;
+    }
+  }
+
+  // Remove screen caption labels (Café, Barbershop, Your business, Gym) around hero video wall screens
+  doc.body.querySelectorAll('.wall .scr figcaption').forEach((cap) => cap.remove());
 
   // Add #team anchor on the home page ninja section for breadcrumb navigation
   const teamSection = doc.body.querySelector(
@@ -294,31 +458,83 @@ function parsePageHtml(
 export default function App() {
   const [route, setRoute] = useState(getInitialRoute);
   const [bundle, setBundle] = useState<AssetBundle | null>(null);
+  const [siteContent, setSiteContent] = useState<SiteContent | null>(null);
   const [pages, setPages] = useState<Partial<Record<PageKey, ParsedPage>>>({});
   const [loadError, setLoadError] = useState<string | null>(null);
   const [authVersion, setAuthVersion] = useState(0);
+  const [toast, setToast] = useState<{
+    id: number;
+    title: string;
+    message: string;
+    closing: boolean;
+  } | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const toastTimerRef = useRef<number | null>(null);
+  const toastCloseTimerRef = useRef<number | null>(null);
 
-  const navigate = (
-    page: PageKey,
-    query = '',
-    hash = '',
-    replace = false,
-  ) => {
-    const targetUrl = ROUTE_PATHS[page] + query + hash;
-    if (replace) {
-      window.history.replaceState({}, '', targetUrl);
-    } else if (
-      window.location.pathname + window.location.search + window.location.hash !==
-      targetUrl
-    ) {
-      window.history.pushState({}, '', targetUrl);
+  const dismissToast = useCallback(() => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = null;
     }
-    setRoute({page, query, hash});
-    if (!hash) {
-      window.scrollTo({top: 0, behavior: 'smooth'});
+    setToast((prev) => (prev ? {...prev, closing: true} : null));
+    if (toastCloseTimerRef.current !== null) {
+      window.clearTimeout(toastCloseTimerRef.current);
     }
-  };
+    toastCloseTimerRef.current = window.setTimeout(() => {
+      setToast(null);
+      toastCloseTimerRef.current = null;
+    }, 220);
+  }, []);
+
+  const showToast = useCallback(
+    (title: string, message: string) => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+      if (toastCloseTimerRef.current !== null) {
+        window.clearTimeout(toastCloseTimerRef.current);
+        toastCloseTimerRef.current = null;
+      }
+      setToast({id: Date.now(), title, message, closing: false});
+      toastTimerRef.current = window.setTimeout(() => {
+        dismissToast();
+      }, 5000);
+    },
+    [dismissToast],
+  );
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+      if (toastCloseTimerRef.current !== null) {
+        window.clearTimeout(toastCloseTimerRef.current);
+      }
+    };
+  }, []);
+
+  const navigate = useCallback(
+    (page: PageKey, query = '', hash = '', replace = false) => {
+      const targetUrl = ROUTE_PATHS[page] + query + hash;
+      if (replace) {
+        window.history.replaceState({}, '', targetUrl);
+      } else if (
+        window.location.pathname +
+          window.location.search +
+          window.location.hash !==
+        targetUrl
+      ) {
+        window.history.pushState({}, '', targetUrl);
+      }
+      setRoute({page, query, hash});
+      if (!hash) {
+        window.scrollTo({top: 0, behavior: 'smooth'});
+      }
+    },
+    [],
+  );
 
   // Browser back/forward sync
   useEffect(() => {
@@ -329,19 +545,24 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  // Load shared CSS + image bundle once from hero-preview
+  // Load shared CSS + image bundle and live CMS content on startup
   useEffect(() => {
     let cancelled = false;
-    fetch('/assets/aistudio/hero-preview_d7c16b78.html')
-      .then((res) => {
+    Promise.all([
+      fetch('/assets/aistudio/hero-preview_d7c16b78.html').then((res) => {
         if (!res.ok) {
           throw new Error(`Failed to load assets (${res.status})`);
         }
         return res.text();
-      })
-      .then((html) => {
+      }),
+      fetch('/api/site-content')
+        .then((res) => (res.ok ? (res.json() as Promise<SiteContent>) : null))
+        .catch(() => null),
+    ])
+      .then(([html, cms]) => {
         if (cancelled) return;
         setBundle(extractAssetBundle(html));
+        if (cms) setSiteContent(cms);
       })
       .catch((err: unknown) => {
         if (cancelled) return;
@@ -354,12 +575,18 @@ export default function App() {
     };
   }, []);
 
-  // Inject shared CSS + crossfade + mobile-friendly polish overrides
+  // Inject shared CSS on public pages; remove on /admin so Tailwind dashboard styles render cleanly
   useEffect(() => {
-    if (!bundle?.styles) return;
-    let styleEl = document.getElementById(
+    const existing = document.getElementById(
       'bvn-imported-styles',
     ) as HTMLStyleElement | null;
+    if (route.page === 'admin') {
+      document.title = 'Admin Dashboard & CRM | Best Video Network';
+      if (existing) existing.remove();
+      return;
+    }
+    if (!bundle?.styles) return;
+    let styleEl = existing;
     if (!styleEl) {
       styleEl = document.createElement('style');
       styleEl.id = 'bvn-imported-styles';
@@ -391,6 +618,62 @@ export default function App() {
       @keyframes ad-zoom {
         from { transform: scale(1.03); }
         to { transform: scale(1); }
+      }
+      :root {
+        --muted: #c8c8c8;
+      }
+      body::before {
+        opacity: .34;
+      }
+      .section {
+        padding: clamp(44px, 5.5vw, 76px) 0;
+      }
+      .section--light .lead,
+      .section--light p,
+      .card--light p,
+      .addon p {
+        color: #333;
+      }
+      .btn,
+      .btn-row .btn,
+      .eyebrow,
+      .ninja-card .step,
+      .choice strong,
+      .terms summary,
+      .tagline,
+      .legend,
+      .form-section h3,
+      .contact-card strong {
+        font-family: var(--font-sub);
+        font-weight: 700;
+      }
+      /* Header & navigation ergonomics across desktop, tablet & mobile */
+      .site-header .brand {
+        flex-shrink: 0;
+      }
+      .site-header .brand img {
+        width: clamp(138px, 14vw, 192px);
+        height: auto;
+      }
+      .nav-links {
+        gap: clamp(12px, 1.7vw, 26px);
+      }
+      .nav-links a {
+        font-family: var(--font-sub);
+        font-weight: 700;
+        font-size: 1.05rem;
+        letter-spacing: .04em;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+      .nav-cta {
+        flex-shrink: 0;
+      }
+      .nav-cta .btn--desktop {
+        white-space: nowrap;
+        flex-shrink: 0;
+        min-height: 42px;
+        padding: 8px 20px;
       }
       /* Mobile-friendly smoothness & touch ergonomics */
       .btn, .choice span, .fp-btn, .fp-tabs button, .menu-toggle, .nav-links a, .terms summary, .plan-pick {
@@ -458,27 +741,162 @@ export default function App() {
       main:has(.auth-wrap) .page-hero + .section {
         padding-top: clamp(20px, 3vw, 32px);
       }
+      /* Compact hero vertical spacing so headline, CTA buttons & badges sit cleanly above the fold on desktop */
+      .hero {
+        padding: clamp(18px, 2.6vw, 32px) 0 clamp(44px, 5vw, 68px);
+      }
+      .hero-grid {
+        gap: clamp(24px, 4vw, 52px);
+        align-items: center;
+      }
+      .hero .eyebrow {
+        margin-bottom: 8px;
+      }
+      .hero h1 {
+        font-size: clamp(2.9rem, 5.6vw, 5.25rem);
+      }
+      .hero .lead {
+        margin-top: 10px;
+      }
+      .hero .btn-row {
+        margin-top: 22px;
+      }
+      .hero .hero-badges {
+        margin-top: 20px;
+      }
+      .wall {
+        width: min(100%, 500px);
+      }
+      .scr--cafe {
+        left: 0;
+        top: 0;
+        width: 34%;
+      }
+      .scr--barber {
+        left: 57%;
+        top: 0;
+        width: 36%;
+      }
+      .scr--main {
+        left: 12%;
+        top: 27%;
+        width: 61%;
+      }
+      .scr--gym {
+        left: 2%;
+        top: 72%;
+        width: 32%;
+      }
+      .wall .scr figcaption {
+        display: none !important;
+      }
+      /* Pricing 4-card add-ons grid & Account desktop container */
+      section[aria-labelledby="addon-title"] .grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      section:has(#acc-member) .container {
+        max-width: 780px;
+      }
+      .rv-chips span {
+        font-size: max(10px, 2.3cqw);
+      }
+      .rv-live {
+        font-size: max(10px, 2.5cqw);
+      }
       /* Full-body hero ninja positioning & subtle contrast glow */
       .wall::after {
         content: '';
         position: absolute;
         right: -2%;
-        bottom: 0;
+        bottom: 2%;
         width: 44%;
-        height: 54%;
+        height: 50%;
         background: radial-gradient(closest-side, rgba(215, 25, 32, .22), rgba(255, 255, 255, .07) 52%, transparent 80%);
         pointer-events: none;
         z-index: 4;
       }
       .wall-ninja {
         right: -1%;
-        bottom: -2%;
-        width: clamp(160px, 41%, 258px);
-        max-height: 54%;
+        bottom: 1%;
+        width: clamp(150px, 38%, 225px);
+        max-height: 48%;
         object-fit: contain;
         z-index: 5;
         pointer-events: none;
         filter: drop-shadow(0 14px 24px rgba(0, 0, 0, .92)) drop-shadow(0 0 10px rgba(255, 255, 255, .14));
+      }
+      @media (max-width: 1024px) {
+        section[aria-labelledby="addon-title"] .grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 1024px) and (min-width: 641px) {
+        .trust-list {
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: center;
+          gap: 14px;
+        }
+        .trust-list li {
+          flex: 0 1 calc(33.333% - 10px);
+          min-width: 200px;
+          max-width: 280px;
+        }
+        .trust-list li:last-child {
+          grid-column: auto;
+        }
+      }
+      @media (max-width: 980px) {
+        :root {
+          --header-h: 68px;
+        }
+        .menu-toggle {
+          display: inline-flex;
+        }
+        .nav-cta .btn--desktop {
+          display: none;
+        }
+        .mobile-cta {
+          display: block !important;
+          border-bottom: 0 !important;
+        }
+        .nav-links {
+          position: absolute;
+          top: 100%;
+          left: 0;
+          right: 0;
+          flex-direction: column;
+          align-items: stretch;
+          gap: 0;
+          background: rgba(12, 12, 12, .98);
+          border-bottom: 1px solid var(--line);
+          padding: 8px 20px 18px;
+          display: none;
+          max-height: calc(100vh - var(--header-h));
+          overflow-y: auto;
+          box-shadow: 0 20px 40px rgba(0, 0, 0, .65);
+        }
+        .nav-links.open {
+          display: flex;
+        }
+        .nav-links li {
+          border-bottom: 1px solid #222;
+        }
+        .nav-links li.mobile-cta {
+          border-bottom: 0;
+        }
+        .nav-links a {
+          display: block;
+          padding: 15px 4px;
+          font-size: 1.25rem;
+          border-bottom: 0;
+        }
+        .nav-links a[aria-current="page"] {
+          color: var(--yellow);
+        }
+        .process-item::after {
+          display: none;
+        }
       }
       @media (max-width: 880px) {
         .wall {
@@ -494,10 +912,31 @@ export default function App() {
       }
       @media (max-width: 768px) {
         .page-hero {
-          padding: 18px 0 16px;
+          padding: 16px 0 14px;
         }
-        .page-hero + .section {
-          padding-top: 20px;
+        .page-hero:not(:has(h1)) {
+          display: none;
+        }
+        .profile-hero .profile-desc {
+          display: none;
+        }
+        .page-hero::before {
+          opacity: .06;
+        }
+        .page-hero::after {
+          display: none;
+        }
+        .page-hero:not(.page-hero--flyer):has(h1) .breadcrumb,
+        .page-hero:not(.page-hero--flyer) .eyebrow,
+        .page-hero:not(.page-hero--flyer) .lead {
+          display: none;
+        }
+        .page-hero:not(.page-hero--flyer) h1 {
+          margin-bottom: 0;
+        }
+        .page-hero + .section,
+        main:has(.auth-wrap) .page-hero + .section {
+          padding-top: 18px;
           padding-bottom: 40px;
         }
         .field input, .field textarea, .field select {
@@ -529,9 +968,6 @@ export default function App() {
           text-align: left;
           margin: 0;
         }
-        .nav-links {
-          box-shadow: 0 20px 40px rgba(0, 0, 0, .65);
-        }
         .form-card, .auth-card {
           border-radius: 18px;
           padding: 20px 16px;
@@ -547,11 +983,24 @@ export default function App() {
       }
       @media (max-width: 640px) {
         .form-grid,
-        .choice-group--3 {
+        .choice-group--3,
+        section[aria-labelledby="addon-title"] .grid {
           grid-template-columns: minmax(0, 1fr);
         }
         .hero {
-          padding: 28px 0 36px;
+          padding: 22px 0 32px;
+        }
+        .hero .eyebrow {
+          font-size: .78rem;
+          margin-bottom: 8px;
+        }
+        .hero .lead {
+          font-size: .95rem;
+          line-height: 1.5;
+          margin-bottom: 18px;
+        }
+        .hero .hero-badges {
+          display: none;
         }
         .wall {
           width: min(100%, 380px);
@@ -577,6 +1026,13 @@ export default function App() {
         }
         .contact-card {
           padding: 16px;
+        }
+        .fp-call strong {
+          font-size: clamp(1.85rem, 6.8vw, 2.5rem);
+        }
+        .footer-bottom {
+          justify-content: center;
+          text-align: center;
         }
       }
       /* Sample-design Pricing flyer visual parity (desktop + smooth mobile) */
@@ -895,17 +1351,106 @@ export default function App() {
         color: #fff;
         text-decoration: underline;
       }
+      .bvn-toast-wrap {
+        position: fixed;
+        left: 50%;
+        bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+        transform: translateX(-50%);
+        z-index: 120;
+        width: min(calc(100vw - 28px), 440px);
+        pointer-events: none;
+      }
+      .bvn-toast {
+        pointer-events: auto;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 13px 15px;
+        border-radius: 14px;
+        background: rgba(20, 20, 22, .96);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, .14);
+        box-shadow: 0 18px 40px -12px rgba(0, 0, 0, .85), 0 0 0 1px rgba(46, 125, 50, .28);
+        color: #fff;
+        animation: bvn-toast-in .26s cubic-bezier(.16, 1, .3, 1) forwards;
+      }
+      .bvn-toast.is-closing {
+        animation: bvn-toast-out .2s ease forwards;
+      }
+      .bvn-toast-icon {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        flex: none;
+        display: grid;
+        place-items: center;
+        background: rgba(46, 204, 113, .16);
+        border: 1px solid rgba(46, 204, 113, .45);
+        color: #6ee7a0;
+      }
+      .bvn-toast-body {
+        min-width: 0;
+        flex: 1;
+      }
+      .bvn-toast-title {
+        margin: 0;
+        font-family: var(--font-sub);
+        font-weight: 700;
+        font-size: 1rem;
+        letter-spacing: .02em;
+        text-transform: uppercase;
+        line-height: 1.15;
+        color: #fff;
+      }
+      .bvn-toast-msg {
+        margin: 2px 0 0;
+        font-family: var(--font-body);
+        font-size: .88rem;
+        line-height: 1.35;
+        color: #cfcfcf;
+      }
+      .bvn-toast-close {
+        flex: none;
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        border: 0;
+        background: transparent;
+        color: #9e9e9e;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        transition: background .15s ease, color .15s ease;
+      }
+      .bvn-toast-close:hover {
+        background: rgba(255, 255, 255, .1);
+        color: #fff;
+      }
+      @keyframes bvn-toast-in {
+        from { opacity: 0; transform: translateY(14px) scale(.97); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      @keyframes bvn-toast-out {
+        from { opacity: 1; transform: translateY(0) scale(1); }
+        to { opacity: 0; transform: translateY(10px) scale(.98); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .bvn-toast, .bvn-toast.is-closing {
+          animation: none;
+        }
+      }
     `;
 
     const nextCss = bundle.styles + '\n' + enhancementsCss;
     if (styleEl.textContent !== nextCss) {
       styleEl.textContent = nextCss;
     }
-  }, [bundle]);
+  }, [bundle, route.page]);
 
-  // Fetch & parse current page once bundle images are ready
+  // Fetch & parse current public page once bundle images are ready
   useEffect(() => {
-    if (!bundle) return;
+    if (!bundle || route.page === 'admin') return;
     let cancelled = false;
     const cached = pages[route.page];
     if (cached) {
@@ -923,7 +1468,7 @@ export default function App() {
       })
       .then((html) => {
         if (cancelled) return;
-        const parsed = parsePageHtml(html, bundle.images);
+        const parsed = parsePageHtml(html, bundle.images, siteContent);
         document.title = parsed.title;
         setPages((prev) => ({...prev, [route.page]: parsed}));
       })
@@ -937,9 +1482,9 @@ export default function App() {
     return () => {
       cancelled = true;
     };
-  }, [bundle, route.page, pages]);
+  }, [bundle, route.page, pages, siteContent]);
 
-  const activePage = pages[route.page];
+  const activePage = route.page === 'admin' ? undefined : pages[route.page];
 
   // Scroll to hash if present (e.g. index.html#team)
   useEffect(() => {
@@ -956,14 +1501,30 @@ export default function App() {
   // Wire all interactive behaviors for the active page
   useEffect(() => {
     const root = containerRef.current;
-    if (!root || !activePage || !bundle) return;
+    if (!root || !activePage || !bundle || route.page === 'admin') return;
 
     const cleanups: Array<() => void> = [];
 
-    // 1. Footer year
+    // 1. Footer year & discreet owner shortcut (double-click copyright or Ctrl/Cmd+Shift+A)
     root.querySelectorAll('[data-year]').forEach((el) => {
       el.textContent = String(new Date().getFullYear());
     });
+    const footerCopy = root.querySelector<HTMLElement>('.footer-bottom > span:last-child');
+    if (footerCopy) {
+      const onFooterDblClick = () => navigate('admin');
+      footerCopy.addEventListener('dblclick', onFooterDblClick);
+      cleanups.push(() =>
+        footerCopy.removeEventListener('dblclick', onFooterDblClick),
+      );
+    }
+    const onAdminShortcut = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'a') {
+        e.preventDefault();
+        navigate('admin');
+      }
+    };
+    window.addEventListener('keydown', onAdminShortcut);
+    cleanups.push(() => window.removeEventListener('keydown', onAdminShortcut));
 
     // 2. Sync header Sign in / My profile link with current session
     const currentUser = getCurrentUser();
@@ -1081,13 +1642,24 @@ export default function App() {
         if (!box) return;
         box.innerHTML = '';
         const setName = fig.dataset.set || '';
-        const list = sets[setName] || [];
+        const cmsScreen =
+          setName === 'main' ||
+          setName === 'cafe' ||
+          setName === 'barber' ||
+          setName === 'gym'
+            ? siteContent?.images.screens[setName]
+            : undefined;
+        const resolvedUrls = (
+          cmsScreen && cmsScreen.ads.length > 0
+            ? cmsScreen.ads
+            : (sets[setName] || [])
+                .map((key) => adSources[key])
+                .filter((u): u is string => Boolean(u))
+        ).filter((u) => isSafeMediaSrc(u));
         const ads: HTMLDivElement[] = [];
         let idx = 0;
 
-        list.forEach((key) => {
-          const src = adSources[key];
-          if (!src) return;
+        resolvedUrls.forEach((src) => {
           const el = document.createElement('div');
           el.className = 'ad ad--img';
           const img = new Image();
@@ -1330,7 +1902,7 @@ export default function App() {
 
     root.querySelectorAll<HTMLFormElement>('form[data-validate]').forEach((form) => {
       const success = form.parentElement?.querySelector<HTMLElement>('.form-success');
-      const onSubmit = (e: SubmitEvent) => {
+      const onSubmit = async (e: SubmitEvent) => {
         e.preventDefault();
         const fields = form.querySelectorAll<
           HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
@@ -1354,12 +1926,131 @@ export default function App() {
           firstBad.focus({preventScroll: true});
           return;
         }
-        form.hidden = true;
-        if (success) {
-          success.classList.add('show');
-          success.scrollIntoView({behavior: 'smooth', block: 'center'});
-          success.setAttribute('tabindex', '-1');
-          success.focus({preventScroll: true});
+
+        const submitBtn = form.querySelector<HTMLButtonElement>(
+          'button[type="submit"]',
+        );
+        const origLabel = submitBtn?.textContent || '';
+        let submitErr = form.querySelector<HTMLElement>('.bvn-submit-error');
+        if (submitErr) submitErr.remove();
+
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Sending...';
+        }
+
+        try {
+          if (route.page === 'order') {
+            const val = (sel: string) =>
+              (
+                form.querySelector<HTMLInputElement>(sel)?.value || ''
+              ).trim();
+            const plan =
+              form.querySelector<HTMLInputElement>('input[name="plan"]:checked')
+                ?.value || 'premier';
+            const paymentOption =
+              form.querySelector<HTMLInputElement>(
+                'input[name="payment"]:checked',
+              )?.value || 'monthly';
+            const addons = Array.from(
+              form.querySelectorAll<HTMLInputElement>(
+                'input[name="addons"]:checked',
+              ),
+            ).map((el) => el.value);
+            const params = new URLSearchParams(
+              route.query || window.location.search,
+            );
+
+            const res = await fetch('/api/leads', {
+              method: 'POST',
+              headers: {'Content-Type': 'application/json'},
+              body: JSON.stringify({
+                businessName: val('#biz'),
+                contactName: val('#contact'),
+                phone: val('#phone'),
+                email: val('#email'),
+                address: val('#addr'),
+                city: val('#city'),
+                state: val('#state'),
+                zip: val('#zip'),
+                plan,
+                paymentOption,
+                addons,
+                serviceInterest: params.get('service') || undefined,
+                signature: val('#sig'),
+                signedDate: val('#sdate'),
+              }),
+            });
+            if (!res.ok) {
+              const data = (await res.json().catch(() => ({}))) as {
+                error?: string;
+              };
+              throw new Error(
+                data.error || 'Could not submit order. Please try again.',
+              );
+            }
+          } else if (route.page === 'contact') {
+            const val = (sel: string) =>
+              (
+                form.querySelector<HTMLInputElement | HTMLTextAreaElement>(sel)
+                  ?.value || ''
+              ).trim();
+            const res = await fetch('/api/messages', {
+              method: 'POST',
+              headers: {'Content-Type': 'application/json'},
+              body: JSON.stringify({
+                name: val('#cname'),
+                businessName: val('#cbiz'),
+                email: val('#cemail'),
+                phone: val('#cphone'),
+                topic: 'Website Contact Form',
+                message: val('#cmsg'),
+              }),
+            });
+            if (!res.ok) {
+              const data = (await res.json().catch(() => ({}))) as {
+                error?: string;
+              };
+              throw new Error(
+                data.error || 'Could not send message. Please try again.',
+              );
+            }
+          }
+
+          form.hidden = true;
+          if (success) {
+            success.classList.add('show');
+            success.scrollIntoView({behavior: 'smooth', block: 'center'});
+            success.setAttribute('tabindex', '-1');
+            success.focus({preventScroll: true});
+          }
+          if (route.page === 'order') {
+            showToast(
+              'Order submitted',
+              'We received your order details and will reach out shortly.',
+            );
+          } else if (route.page === 'contact') {
+            showToast(
+              'Message sent',
+              'Thanks for reaching out — our team will get back to you soon.',
+            );
+          }
+        } catch (err) {
+          submitErr = document.createElement('p');
+          submitErr.className = 'bvn-submit-error';
+          submitErr.style.color = '#ff6b70';
+          submitErr.style.marginTop = '12px';
+          submitErr.style.fontSize = '.95rem';
+          submitErr.textContent =
+            err instanceof Error
+              ? err.message
+              : 'Something went wrong. Please try again.';
+          form.appendChild(submitErr);
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = origLabel;
+          }
         }
       };
       form.addEventListener('submit', onSubmit);
@@ -1717,7 +2408,25 @@ export default function App() {
     return () => {
       cleanups.forEach((fn) => fn());
     };
-  }, [activePage, bundle, route.page, route.query, authVersion]);
+  }, [activePage, bundle, route.page, route.query, authVersion, siteContent, navigate]);
+
+  const handleCmsUpdated = useCallback((next: SiteContent) => {
+    setSiteContent(next);
+    setPages({});
+  }, []);
+
+  if (route.page === 'admin') {
+    return (
+      <AdminDashboard
+        initialSiteContent={siteContent}
+        onSiteContentUpdated={handleCmsUpdated}
+        onExitToSite={(path = '/') => {
+          const resolved = resolvePageFromHref(path);
+          navigate(resolved ? resolved.page : 'home');
+        }}
+      />
+    );
+  }
 
   if (loadError) {
     return (
@@ -1741,11 +2450,65 @@ export default function App() {
   }
 
   return (
-    <div
-      ref={containerRef}
-      dangerouslySetInnerHTML={
-        activePage ? {__html: activePage.bodyHtml} : undefined
-      }
-    />
+    <>
+      <div
+        ref={containerRef}
+        dangerouslySetInnerHTML={
+          activePage ? {__html: activePage.bodyHtml} : undefined
+        }
+      />
+      {toast && (
+        <div
+          className="bvn-toast-wrap"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          <div
+            key={toast.id}
+            className={`bvn-toast${toast.closing ? ' is-closing' : ''}`}
+          >
+            <span className="bvn-toast-icon" aria-hidden="true">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </span>
+            <div className="bvn-toast-body">
+              <p className="bvn-toast-title">{toast.title}</p>
+              <p className="bvn-toast-msg">{toast.message}</p>
+            </div>
+            <button
+              type="button"
+              className="bvn-toast-close"
+              onClick={dismissToast}
+              aria-label="Dismiss notification"
+            >
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
